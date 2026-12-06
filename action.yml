@@ -1,7 +1,7 @@
 name: SafeDep
 description:
-  Protect against vulnerable and malicious Open Source Software (OSS)
-  dependencies using policy as code based guardrails.
+  Deprecated. Runs vet v1. Use the vet v2 GitHub Action in safedep/vet. Protect
+  against vulnerable and malicious Open Source Software (OSS) dependencies.
 author: 'SafeDep'
 
 branding:
@@ -29,7 +29,8 @@ inputs:
     required: false
   version:
     description:
-      vet version to use for the scan. Defaults to using latest release
+      vet v1 version to use for the scan, such as v1.20.0. The default is the
+      vet v1 version that this release of the action pins. A v2 version fails.
     required: false
   exception-file:
     description: Path to exception file
