@@ -29,8 +29,9 @@ inputs:
     required: false
   version:
     description:
-      vet v1 version to use for the scan, such as v1.20.0. The default is the
-      vet v1 version that this release of the action pins. A v2 version fails.
+      A stable vet v1 version for the scan, such as v1.20.0. The default is the
+      vet v1 version that this release of the action pins. A v2 version or a
+      pre-release, such as v1.20.0-rc1, fails.
     required: false
   exception-file:
     description: Path to exception file

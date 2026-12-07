@@ -5,13 +5,33 @@
 > This action is deprecated. It runs vet v1, and vet v1 gets security fixes
 > only. The vet repository now ships the GitHub Action for vet v2. Move to it
 > with the
-> [vet v2 GitHub Action guide](https://github.com/safedep/vet/blob/v2/docs/github-action.md).
-> The
-> [v2 release notes](https://github.com/safedep/vet/blob/v2/docs/release-notes/v2.0.0.md)
-> map each v1 flag and input to its v2 form.
+> [vet v2 GitHub Action guide](https://github.com/safedep/vet/blob/v2/docs/github-action.md)
+> and the list in [Move to vet v2](#move-to-vet-v2).
 >
 > Each release of this action pins one vet v1 version. The `version` input
-> accepts only a vet v1 version.
+> accepts only a stable vet v1 version, such as `v1.20.0`.
+
+## Move to vet v2
+
+Replace `uses: safedep/vet-action@v1` with `uses: safedep/vet@<commit SHA>`. The
+list maps each input of this action to the vet v2 GitHub Action.
+
+- `policy`, `policy-v2`: `policy`. The policy format changed. See the
+  [v2 release notes](https://github.com/safedep/vet/blob/v2/docs/release-notes/v2.0.0.md).
+- `exception-file`: A suppression in the policy file.
+- `paranoid`: `fail-on: low`.
+- `upload-sarif`: `sarif: true`.
+- `add-step-summary`: No input. The v2 action always writes the step summary.
+- `enable-comments-proxy`: `comment-proxy`. It is on by default.
+- `exclude`: `args: --exclude GLOB`.
+- `trusted-registries`: `plugins.lockfile.options.trusted_registries` in the vet
+  config file that the `config` input names.
+- `timeout`: No input. vet v2 has no malware analysis timeout.
+- `cloud`, `cloud-key`, `cloud-tenant`: `tenant-id`, with `api-key` or the ID
+  token of the job. vet v2 does not upload the report to SafeDep Cloud yet.
+- `version`: `version`, with a vet v2 version.
+- The `report` output (the SARIF path): `sarif: true` uploads the SARIF file.
+  The `report` output of the v2 action is the path of the JSON report.
 
 <!-- markdownlint-disable MD033 -->
 
