@@ -19,8 +19,11 @@ list maps each input of this action to the vet v2 GitHub Action.
 The default gate changes. With no `policy` input, this action uses its bundled
 policy, which fails on a critical or high vulnerability, a risky license and low
 popularity. The vet v2 action fails by default only on an attack, such as
-malware. Set `fail-on: high`, or write a v2 policy with
-`vet policy init .github/vet/policy.yml`, before you replace the action.
+malware. Set `fail-on: high` to fail on a critical or high finding. It does not
+cover the license and popularity rules. Write a rule in a v2 policy, with
+`vet policy init .github/vet/policy.yml`, for each one that you need. The v2
+action reads the policy at the base commit of a pull request. So merge the
+policy in one pull request, and replace the action in a later one.
 
 - `policy`, `policy-v2`: `policy`. The policy format changed. See the
   [v2 release notes](https://github.com/safedep/vet/blob/v2/docs/release-notes/v2.0.0.md).
