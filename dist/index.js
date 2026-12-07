@@ -141835,6 +141835,23 @@ function isGithubRunnerDebug() {
 function isFilePathMatches(filePath, pattern) {
     return external_node_path_default().matchesGlob(filePath, pattern);
 }
+// vet v2 removed the scan flags that this action passes. A new vet v1
+// release needs a change here and a release of this action.
+const pinnedVetVersion = 'v1.20.0';
+const deprecationNotice = 'safedep/vet-action is deprecated. It runs vet v1, which gets security fixes only. ' +
+    'Move to the vet v2 GitHub Action: https://github.com/safedep/vet/blob/v2/docs/github-action.md';
+function resolveVetVersion(input) {
+    if (input.length === 0) {
+        return pinnedVetVersion;
+    }
+    const version = input.startsWith('v') ? input : `v${input}`;
+    if (!/^v1\.\d+\.\d+$/.test(version)) {
+        throw new Error(`safedep/vet-action runs vet v1 only, and the version input is ${input}. ` +
+            'Remove the input, or set a v1 version such as ' +
+            `${pinnedVetVersion}. For vet v2, use the GitHub Action in safedep/vet.`);
+    }
+    return version;
+}
 
 ;// CONCATENATED MODULE: ./src/vet.ts
 
@@ -141865,7 +141882,7 @@ class Vet {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     async run(eventType, _event) {
         core.info('Running vet service');
-        const vetBinaryUrl = await this.getLatestRelease();
+        const vetBinaryUrl = this.getVetBinaryUrl();
         core.info(`Downloading vet binary from ${vetBinaryUrl}`);
         const vetBinaryPath = await this.downloadBinary(vetBinaryUrl);
         core.info(`Extracting vet binary from ${vetBinaryPath}`);
@@ -142155,13 +142172,6 @@ class Vet {
         }
         return match[1];
     }
-    async getLatestVetBinaryVersion() {
-        const latest = await this.octokit.rest.repos.getLatestRelease({
-            owner: 'safedep',
-            repo: 'vet'
-        });
-        return latest.data.tag_name;
-    }
     async runVet(args, silent = false, ignoreReturnCode = false, matchOutput = false, matchOutputRegex = '') {
         if (isGithubRunnerDebug()) {
             silent = false;
@@ -142190,21 +142200,10 @@ class Vet {
         }
         return output;
     }
-    async getLatestRelease() {
-        let versionToUse = this.config.version ?? '';
-        if (versionToUse.length === 0) {
-            try {
-                versionToUse = await this.getLatestVetBinaryVersion();
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            }
-            catch (error) {
-                core.warning(`Unable to get latest release: ${error.message}`);
-                versionToUse = 'v1.9.2';
-                core.warning(`Falling back to default version: ${versionToUse}`);
-            }
-        }
+    getVetBinaryUrl() {
+        const version = resolveVetVersion(this.config.version ?? '');
         // TODO: We need to handle other platforms as well
-        return `https://github.com/safedep/vet/releases/download/${versionToUse}/vet_Linux_x86_64.tar.gz`;
+        return `https://github.com/safedep/vet/releases/download/${version}/vet_Linux_x86_64.tar.gz`;
     }
     async downloadBinary(url) {
         return tc.downloadTool(url);
@@ -142428,12 +142427,14 @@ class Vet {
 
 
 
+
 /**
  * The main function for the action.
  * @returns {Promise<void>} Resolves when the action is complete.
  */
 async function run() {
     try {
+        core.warning(deprecationNotice);
         const policy = core.getInput('policy', {
             required: false,
             trimWhitespace: true
@@ -142488,7 +142489,7 @@ async function run() {
         const eventJson = JSON.parse(external_node_fs_default().readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
         core.debug(
         // log which policy file is used, policyV2 takes priority in logging then v1
-        `Running vet with policy: ${policyV2.length !== 0 ? policyV2 : policy.length !== 0 ? policy : '<default policy v1>'}  cloudMode: ${cloudMode} version: ${version.length === 0 ? '<latest>' : version}`);
+        `Running vet with policy: ${policyV2.length !== 0 ? policyV2 : policy.length !== 0 ? policy : '<default policy v1>'}  cloudMode: ${cloudMode} version: ${resolveVetVersion(version)}`);
         const vet = new Vet({
             apiKey: cloudKey,
             tenant: cloudTenant,

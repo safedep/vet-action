@@ -2,6 +2,7 @@ import * as core from '@actions/core'
 import { context } from '@actions/github'
 import fs from 'node:fs'
 import { Vet } from './vet'
+import { deprecationNotice, resolveVetVersion } from './utils'
 
 /**
  * The main function for the action.
@@ -9,6 +10,8 @@ import { Vet } from './vet'
  */
 export async function run(): Promise<void> {
   try {
+    core.warning(deprecationNotice)
+
     const policy: string = core.getInput('policy', {
       required: false,
       trimWhitespace: true
@@ -83,7 +86,7 @@ export async function run(): Promise<void> {
 
     core.debug(
       // log which policy file is used, policyV2 takes priority in logging then v1
-      `Running vet with policy: ${policyV2.length !== 0 ? policyV2 : policy.length !== 0 ? policy : '<default policy v1>'}  cloudMode: ${cloudMode} version: ${version.length === 0 ? '<latest>' : version}`
+      `Running vet with policy: ${policyV2.length !== 0 ? policyV2 : policy.length !== 0 ? policy : '<default policy v1>'}  cloudMode: ${cloudMode} version: ${resolveVetVersion(version)}`
     )
 
     const vet = new Vet({

@@ -1,5 +1,53 @@
 # SafeDep GitHub Action
 
+> [!WARNING]
+>
+> This action is deprecated. It runs vet v1, and vet v1 gets security fixes
+> only. The vet repository now ships the GitHub Action for vet v2. Move to it
+> with the
+> [vet v2 GitHub Action guide](https://github.com/safedep/vet/blob/v2/docs/github-action.md)
+> and the list in [Move to vet v2](#move-to-vet-v2).
+>
+> Each release of this action pins one vet v1 version. The `version` input
+> accepts only a stable vet v1 version, such as `v1.20.0`.
+
+## Move to vet v2
+
+Replace `uses: safedep/vet-action@v1` with `uses: safedep/vet@<commit SHA>`. The
+list maps each input of this action to the vet v2 GitHub Action.
+
+The default gate changes. With no `policy` input, this action uses its bundled
+policy, which fails on a critical or high vulnerability, a risky license and low
+popularity. The vet v2 action fails by default only on an attack, such as
+malware. Set `fail-on: high` to fail on a critical or high finding. It does not
+cover the license and popularity rules. Write a rule in a v2 policy, with
+`vet policy init .github/vet/policy.yml`, for each one that you need. The v2
+action reads the policy at the base commit of a pull request. So merge the
+policy in one pull request, and replace the action in a later one.
+
+- `policy`, `policy-v2`: `policy`. The policy format changed. See the
+  [v2 release notes](https://github.com/safedep/vet/blob/v2/docs/release-notes/v2.0.0.md).
+- `exception-file`: A suppression in the policy file.
+- `paranoid`: No input. It set the malware analysis options
+  `--malware-trust-tool-result` and `--malware-analysis-min-confidence`, and vet
+  v2 removed them.
+- `upload-sarif`: `sarif: true` uploads the report to code scanning. The v2
+  action uploads no `vet-sarif-report` artifact, so change a step that downloads
+  it.
+- `add-step-summary`: No input. The v2 action always writes the step summary.
+- `enable-comments-proxy`: `comment-proxy`. It is on by default.
+- `exclude`: `args` with one `--exclude GLOB` for each pattern, such as
+  `args: --exclude test/go.mod --exclude test/package.json`. vet v2 reads a
+  comma-separated value as one pattern.
+- `trusted-registries`: `plugins.lockfile.options.trusted_registries` in the vet
+  config file that the `config` input names.
+- `timeout`: No input. vet v2 has no malware analysis timeout.
+- `cloud`, `cloud-key`, `cloud-tenant`: `tenant-id`, with `api-key` or the ID
+  token of the job. vet v2 does not upload the report to SafeDep Cloud yet.
+- `version`: `version`, with a vet v2 version.
+- The `report` output (the SARIF path): `sarif: true` uploads the SARIF file.
+  The `report` output of the v2 action is the path of the JSON report.
+
 <!-- markdownlint-disable MD033 -->
 
 > Created and maintained by

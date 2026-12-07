@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import fs from 'node:fs'
 import * as core from '@actions/core'
 import { Vet } from './vet'
-import { isFilePathMatches } from './utils'
+import { isFilePathMatches, pinnedVetVersion, resolveVetVersion } from './utils'
 
 // Mock external dependencies
 vi.mock('@actions/core')
@@ -132,9 +132,8 @@ describe('Vet', () => {
 
   describe('runOnPullRequest', () => {
     beforeEach(() => {
-      // Mock vet.getLatestBinary
       // @ts-expect-error - Mocking private method
-      vet.getLatestRelease = vi.fn().mockResolvedValue('1.2.3')
+      vet.getVetBinaryUrl = vi.fn().mockReturnValue('Mock Binary URL')
 
       // Mock vet.downloadBinary
       // @ts-expect-error - Mocking private method
@@ -331,4 +330,21 @@ describe('excluded files matching', () => {
     const targetPathPattern = 'src/utils.ts'
     expect(isFilePathMatches(filePath, targetPathPattern)).toBe(true)
   })
+})
+
+describe('resolveVetVersion', () => {
+  it.each([
+    ['', pinnedVetVersion],
+    ['v1.19.1', 'v1.19.1'],
+    ['1.12.0', 'v1.12.0']
+  ])('resolves %j to %s', (input, want) => {
+    expect(resolveVetVersion(input)).toBe(want)
+  })
+
+  it.each(['v2.0.0', '2.0.0', 'v2.0.0-alpha.20261205092139', 'latest', 'v1'])(
+    'rejects %j',
+    input => {
+      expect(() => resolveVetVersion(input)).toThrow('runs vet v1 only')
+    }
+  )
 })

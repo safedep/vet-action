@@ -42,3 +42,28 @@ export function isGithubRunnerDebug(): boolean {
 export function isFilePathMatches(filePath: string, pattern: string): boolean {
   return path.matchesGlob(filePath, pattern)
 }
+
+// vet v2 removed the scan flags that this action passes. A new vet v1
+// release needs a change here and a release of this action.
+export const pinnedVetVersion = 'v1.20.0'
+
+export const deprecationNotice =
+  'safedep/vet-action is deprecated. It runs vet v1, which gets security fixes only. ' +
+  'Move to the vet v2 GitHub Action: https://github.com/safedep/vet/blob/v2/docs/github-action.md'
+
+export function resolveVetVersion(input: string): string {
+  if (input.length === 0) {
+    return pinnedVetVersion
+  }
+
+  const version = input.startsWith('v') ? input : `v${input}`
+  if (!/^v1\.\d+\.\d+$/.test(version)) {
+    throw new Error(
+      `safedep/vet-action runs vet v1 only, and the version input is ${input}. ` +
+        'Remove the input, or set a v1 version such as ' +
+        `${pinnedVetVersion}. For vet v2, use the GitHub Action in safedep/vet.`
+    )
+  }
+
+  return version
+}

@@ -12,6 +12,7 @@ import {
   getTempFilePath,
   isGithubRunnerDebug,
   isFilePathMatches,
+  resolveVetVersion,
   supportedLockfiles
 } from './utils'
 
@@ -69,7 +70,7 @@ export class Vet {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async run(eventType: string, _event: string): Promise<string> {
     core.info('Running vet service')
-    const vetBinaryUrl = await this.getLatestRelease()
+    const vetBinaryUrl = this.getVetBinaryUrl()
 
     core.info(`Downloading vet binary from ${vetBinaryUrl}`)
     const vetBinaryPath = await this.downloadBinary(vetBinaryUrl)
@@ -475,15 +476,6 @@ export class Vet {
     return match[1]
   }
 
-  private async getLatestVetBinaryVersion(): Promise<string> {
-    const latest = await this.octokit.rest.repos.getLatestRelease({
-      owner: 'safedep',
-      repo: 'vet'
-    })
-
-    return latest.data.tag_name
-  }
-
   private async runVet(
     args: string[],
     silent = false,
@@ -528,23 +520,12 @@ export class Vet {
     return output
   }
 
-  private async getLatestRelease(): Promise<string> {
-    let versionToUse = this.config.version ?? ''
-    if (versionToUse.length === 0) {
-      try {
-        versionToUse = await this.getLatestVetBinaryVersion()
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (error: any) {
-        core.warning(`Unable to get latest release: ${error.message}`)
-
-        versionToUse = 'v1.9.2'
-        core.warning(`Falling back to default version: ${versionToUse}`)
-      }
-    }
+  private getVetBinaryUrl(): string {
+    const version = resolveVetVersion(this.config.version ?? '')
 
     // TODO: We need to handle other platforms as well
 
-    return `https://github.com/safedep/vet/releases/download/${versionToUse}/vet_Linux_x86_64.tar.gz`
+    return `https://github.com/safedep/vet/releases/download/${version}/vet_Linux_x86_64.tar.gz`
   }
 
   private async downloadBinary(url: string): Promise<string> {
