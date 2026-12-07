@@ -16,14 +16,26 @@
 Replace `uses: safedep/vet-action@v1` with `uses: safedep/vet@<commit SHA>`. The
 list maps each input of this action to the vet v2 GitHub Action.
 
+The default gate changes. With no `policy` input, this action uses its bundled
+policy, which fails on a critical or high vulnerability, a risky license and low
+popularity. The vet v2 action fails by default only on an attack, such as
+malware. Set `fail-on: high`, or write a v2 policy with
+`vet policy init .github/vet/policy.yml`, before you replace the action.
+
 - `policy`, `policy-v2`: `policy`. The policy format changed. See the
   [v2 release notes](https://github.com/safedep/vet/blob/v2/docs/release-notes/v2.0.0.md).
 - `exception-file`: A suppression in the policy file.
-- `paranoid`: `fail-on: low`.
-- `upload-sarif`: `sarif: true`.
+- `paranoid`: No input. It set the malware analysis options
+  `--malware-trust-tool-result` and `--malware-analysis-min-confidence`, and vet
+  v2 removed them.
+- `upload-sarif`: `sarif: true` uploads the report to code scanning. The v2
+  action uploads no `vet-sarif-report` artifact, so change a step that downloads
+  it.
 - `add-step-summary`: No input. The v2 action always writes the step summary.
 - `enable-comments-proxy`: `comment-proxy`. It is on by default.
-- `exclude`: `args: --exclude GLOB`.
+- `exclude`: `args` with one `--exclude GLOB` for each pattern, such as
+  `args: --exclude test/go.mod --exclude test/package.json`. vet v2 reads a
+  comma-separated value as one pattern.
 - `trusted-registries`: `plugins.lockfile.options.trusted_registries` in the vet
   config file that the `config` input names.
 - `timeout`: No input. vet v2 has no malware analysis timeout.
