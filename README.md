@@ -4,8 +4,10 @@
 >
 > This action is deprecated. It runs vet v1, and vet v1 gets security fixes
 > only. The vet repository now ships the GitHub Action for vet v2. Move to it
-> with the [vet v2 GitHub Action guide](https://github.com/safedep/vet/blob/v2/docs/github-action.md).
-> The [v2 release notes](https://github.com/safedep/vet/blob/v2/docs/release-notes/v2.0.0.md)
+> with the
+> [vet v2 GitHub Action guide](https://github.com/safedep/vet/blob/v2/docs/github-action.md).
+> The
+> [v2 release notes](https://github.com/safedep/vet/blob/v2/docs/release-notes/v2.0.0.md)
 > map each v1 flag and input to its v2 form.
 >
 > Each release of this action pins one vet v1 version. The `version` input
